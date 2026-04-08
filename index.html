@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology 20: Cellular Respiration Review</title>
+    <style>
+        :root {
+            /* Cellular Respiration Theme: Matrix Purple, ATP Gold, and Glucose Orange */
+            --bg-color: #f4f7f6;
+            --container-bg: #ffffff;
+            --accent-purple: #4a148c; /* Mitochondrial Matrix */
+            --accent-orange: #ff6d00; /* Energy/ATP */
+            --correct-green: #2e7d32;
+            --incorrect-red: #c62828;
+            --text-color: #000000; /* Requirement: Black text */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border-top: 10px solid var(--accent-purple);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: var(--accent-purple);
+            text-align: center;
+            border-bottom: 2px solid var(--accent-orange);
+            padding-bottom: 10px;
+        }
+
+        .question {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 10px;
+        }
+
+        button.option {
+            background: #fff;
+            border: 2px solid var(--accent-purple);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1rem;
+            transition: 0.3s;
+            color: var(--text-color);
+        }
+
+        button.option:hover {
+            background: #f3e5f5;
+        }
+
+        button.option.correct {
+            background-color: var(--correct-green) !important;
+            color: white;
+            border-color: var(--correct-green);
+        }
+
+        button.option.wrong {
+            background-color: var(--incorrect-red) !important;
+            color: white;
+            border-color: var(--incorrect-red);
+        }
+
+        #feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-weight: bold;
+        }
+
+        #next-btn, #restart-btn {
+            display: none;
+            margin-top: 20px;
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            float: right;
+        }
+
+        #results-container {
+            display: none;
+            text-align: center;
+        }
+
+        .summary-box {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+            border-left: 5px solid var(--accent-orange);
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Biology 20: Unit C Review</h1>
+    <div id="quiz-box">
+        <div id="progress">Question 1 of 25</div>
+        <hr>
+        <div class="question" id="question-text">Question loading...</div>
+        <div class="options-container" id="options-box"></div>
+        <div id="feedback"></div>
+        <button id="next-btn" onclick="loadNextQuestion()">Next Question &rarr;</button>
+    </div>
+
+    <div id="results-container">
+        <h2>Quiz Complete!</h2>
+        <div style="font-size: 2rem; margin: 20px 0;" id="final-score"></div>
+        <div class="summary-box" id="performance-feedback"></div>
+        <button id="restart-btn" onclick="location.reload()" style="display:inline-block; float:none;">Restart Review</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "A student monitors a plant cell and notices a significant accumulation of pyruvate in the cytoplasm, but very little ATP is being produced. Which explains this?", 
+          options: ["The cell lacks sufficient oxygen as the final electron acceptor.", "The electron transport chain is operating at maximum capacity.", "Glycolysis has been inhibited by high levels of ATP.", "The cell is undergoing rapid photophosphorylation."], 
+          correct: 0, 
+          feedback: "Oxygen is required for pyruvate to enter the mitochondria. Without it, pyruvate builds up in the cytoplasm." },
+        { q: "In a human context, during high-intensity exercise, muscle cells shift to lactic acid fermentation. What is the primary purpose?", 
+          options: ["To regenerate NAD+ so glycolysis can continue.", "To produce extra CO2 for pH balancing.", "To maximize ATP produced per glucose.", "To allow the Krebs cycle to run without oxygen."], 
+          correct: 0, 
+          feedback: "Fermentation's main goal is to recycle NAD+ so the cell can at least keep getting 2 ATP from glycolysis." },
+        { q: "Which correctly matches the stage with its location?", 
+          options: ["ETC: Inner Mitochondrial Membrane", "Glycolysis: Mitochondrial Matrix", "Krebs Cycle: Cytoplasm", "Pyruvate Oxidation: Intermembrane Space"], 
+          correct: 0, 
+          feedback: "ETC is on the cristae (inner membrane). Glycolysis is in the cytoplasm, and Krebs is in the matrix." },
+        { q: "During Chemiosmosis, what provides the immediate energy for ATP synthesis?", 
+          options: ["Movement of H+ ions down their gradient.", "Oxidation of glucose.", "Reduction of NAD+ to NADH.", "Transfer of electrons to Oxygen."], 
+          correct: 0, 
+          feedback: "The 'Proton Motive Force' (H+ gradient) powers the ATP Synthase motor." },
+        { q: "A plant kept in the dark is observed. Which gas exchange is occurring?", 
+          options: ["Consuming O2 and releasing CO2.", "Consuming CO2 and releasing O2.", "No gas exchange occurs.", "Producing glucose using mitochondrial ATP."], 
+          correct: 0, 
+          feedback: "Plants always respire! Without light for photosynthesis, only the O2-consuming respiration is visible." },
+        { q: "Which molecule acts as the final electron acceptor in the ETC?", 
+          options: ["Oxygen (O2)", "Water (H2O)", "Carbon Dioxide (CO2)", "Pyruvate"], 
+          correct: 0, 
+          feedback: "Oxygen 'pulls' the electrons through the chain and then forms water." },
+        { q: "Which result is likely for mitochondrial pH?", 
+          options: ["Intermembrane space pH is lower than matrix pH.", "Intermembrane space pH is higher than matrix pH.", "pH is equal in both.", "Matrix pH is 2.0."], 
+          correct: 0, 
+          feedback: "H+ ions are pumped into the intermembrane space, making it more acidic (lower pH)." },
+        { q: "DNP makes the inner membrane 'leaky' to H+ ions. What is the effect?", 
+          options: ["The cell cannot maintain the H+ gradient for ATP synthase.", "They would produce more ATP than usual.", "Oxygen consumption would decrease.", "The ETC would stop moving electrons."], 
+          correct: 0, 
+          feedback: "If the membrane leaks H+, the gradient disappears and ATP cannot be made." },
+        { q: "Compare energy yield: Yeast (Alcohol Fermentation) vs Human (Aerobic).", 
+          options: ["Yeast: 2 ATP; Human: ~36 ATP", "Yeast: 4 ATP; Human: 38 ATP", "Yeast: 36 ATP; Human: 2 ATP", "Yield is the same."], 
+          correct: 0, 
+          feedback: "Aerobic respiration is nearly 18x more efficient than fermentation." },
+        { q: "Which stage occurs regardless of oxygen presence?", 
+          options: ["Glycolysis", "Krebs Cycle", "ETC", "Pyruvate Oxidation"], 
+          correct: 0, 
+          feedback: "Glycolysis is an anaerobic process occurring in the cytoplasm." },
+        { q: "Bacteria producing CO2 and Ethanol are likely performing:", 
+          options: ["Alcohol fermentation.", "Lactic acid fermentation.", "Aerobic respiration.", "Calvin Cycle."], 
+          correct: 0, 
+          feedback: "Alcohol fermentation produces ethanol and CO2 as byproducts." },
+        { q: "What high-energy electron carriers are produced in the Krebs cycle?", 
+          options: ["NADH and FADH2", "NAD+ and FAD", "ATP and ADP", "Pyruvate and Acetyl-CoA"], 
+          correct: 0, 
+          feedback: "NADH and FADH2 are the reduced forms carrying high-energy electrons." },
+        { q: "In the respiration equation, which reactant is oxidized?", 
+          options: ["Glucose", "Oxygen", "CO2", "Water"], 
+          correct: 0, 
+          feedback: "Glucose loses its hydrogen/electrons to become CO2." },
+        { q: "How many turns of the Krebs cycle occur per glucose molecule?", 
+          options: ["Two", "One", "Four", "Six"], 
+          correct: 0, 
+          feedback: "One glucose = 2 Pyruvates = 2 Acetyl-CoA = 2 turns of the cycle." },
+        { q: "CO2 is released during which stages?", 
+          options: ["Pyruvate Oxidation and Krebs Cycle", "Glycolysis and Chemiosmosis", "ETC only", "Lactic acid fermentation"], 
+          correct: 0, 
+          feedback: "Decarboxylation occurs in the matrix during the Link reaction and Krebs." },
+        { q: "Describe Pyruvate Oxidation (The Link Reaction):", 
+          options: ["Pyruvate enters mitochondria and becomes Acetyl-CoA.", "Pyruvate is converted to glucose.", "Acetyl-CoA becomes pyruvate.", "NADH reduces pyruvate to lactate."], 
+          correct: 1, 
+          feedback: "This links the cytoplasm to the matrix by turning a 3-C pyruvate into a 2-C acetyl group." },
+        { q: "Why do Krebs and ETC stop without oxygen?", 
+          options: ["Electrons back up, so carriers cannot be recycled.", "Oxygen provides carbon for the cycle.", "Mitochondria dissolve.", "Oxygen catalyzes glycolysis."], 
+          correct: 0, 
+          feedback: "If the end of the line (Oxygen) is blocked, the whole chain (and the Krebs cycle 'supply') stops." },
+        { q: "Cyanide blocks the final ETC protein. What is the immediate result?", 
+          options: ["H+ ion gradient collapses.", "Krebs cycle speeds up.", "Massive water production.", "Glycolysis is inhibited."], 
+          correct: 0, 
+          feedback: "No electron flow = no H+ pumping = no gradient." },
+        { q: "Path of an electron during respiration:", 
+          options: ["Glucose -> NADH -> ETC -> Oxygen", "Glucose -> ATP -> Oxygen", "Oxygen -> ETC -> NADH -> ATP", "Glucose -> Pyruvate -> ATP -> CO2"], 
+          correct: 0, 
+          feedback: "Electrons flow from food (glucose) to carriers (NADH) to the chain, ending at Oxygen." },
+        { q: "How do extra red blood cells help an athlete's cellular respiration?", 
+          options: ["Maintain O2 delivery for the ETC.", "Increase glucose in cells.", "Encourage lactic acid fermentation.", "Provide NAD+ for glycolysis."], 
+          correct: 0, 
+          feedback: "More RBCs = more O2 = more aerobic ATP production." },
+        { q: "Role of mitochondrial cristae?", 
+          options: ["Increase surface area for ETC/ATP synthase.", "Store glucose.", "Prevent oxygen entry.", "Catalyze glycolysis."], 
+          correct: 0, 
+          feedback: "More folds = more room for the machinery that makes ATP." },
+        { q: "What happens to the 2 carbons in the Acetyl group during Krebs?", 
+          options: ["Released as two molecules of CO2.", "Used to build glucose.", "Converted to lactic acid.", "Joined to form pyruvate."], 
+          correct: 0, 
+          feedback: "The cycle fully 'burns' the acetyl group into waste CO2 gas." },
+        { q: "Relationship between photosynthesis and respiration:", 
+          options: ["Photosynthesis stores energy; respiration releases it.", "Both produce CO2 and H2O.", "Respiration is only in animals.", "Only photosynthesis has an ETC."], 
+          correct: 0, 
+          feedback: "Photosynthesis makes the fuel; respiration uses it." },
+        { q: "Net gain of ATP from Glycolysis specifically?", 
+          options: ["2 ATP", "1 ATP", "4 ATP", "36 ATP"], 
+          correct: 0, 
+          feedback: "Glycolysis makes 4, but uses 2 in the process." },
+        { q: "Effect of blocking the ATP Synthase channel?", 
+          options: ["H+ builds up in intermembrane space; ATP stops.", "CO2 stops immediately.", "Switch to photosynthesis.", "Glucose becomes ATP directly."], 
+          correct: 0, 
+          feedback: "H+ ions can't get back to the matrix, so the gradient builds but no ATP is made." }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+    let mistakes = [];
+
+    function shuffleOptions(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function loadQuestion() {
+        hasAnswered = false;
+        const qData = quizData[currentQuestionIndex];
+        document.getElementById('progress').innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        document.getElementById('question-text').innerText = qData.q;
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const optionsBox = document.getElementById('options-box');
+        optionsBox.innerHTML = '';
+
+        // Create options with original text to track correct answer
+        let options = qData.options.map((opt, index) => ({ text: opt, isCorrect: index === qData.correct }));
+        options = shuffleOptions(options);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = opt.text;
+            btn.onclick = () => handleAnswer(btn, opt.isCorrect, qData.feedback);
+            optionsBox.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(btn, isCorrect, feedbackText) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.style.display = 'block';
+        
+        if (isCorrect) {
+            btn.classList.add('correct');
+            feedbackEl.style.backgroundColor = '#e8f5e9';
+            feedbackEl.style.color = '#2e7d32';
+            feedbackEl.innerText = "Correct! " + feedbackText;
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            feedbackEl.style.backgroundColor = '#ffebee';
+            feedbackEl.style.color = '#c62828';
+            feedbackEl.innerText = "Incorrect. " + feedbackText;
+            mistakes.push(quizData[currentQuestionIndex].q);
+        }
+
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function loadNextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-box').style.display = 'none';
+        document.getElementById('results-container').style.display = 'block';
+        document.getElementById('final-score').innerText = `Your Score: ${score} / ${quizData.length}`;
+        
+        const perfFeedback = document.getElementById('performance-feedback');
+        let reviewHTML = "<h3>Review of Common Mistakes:</h3>";
+        
+        if (mistakes.length === 0) {
+            reviewHTML += "<p>Perfect! You have a solid grasp of Cellular Respiration.</p>";
+        } else {
+            reviewHTML += "<ul>";
+            const uniqueMistakes = [...new Set(mistakes)];
+            uniqueMistakes.forEach(m => {
+                reviewHTML += `<li>${m}</li>`;
+            });
+            reviewHTML += "</ul><p>Focus on reviewing the locations of stages and the role of H+ ions in the Electron Transport Chain.</p>";
+        }
+        perfFeedback.innerHTML = reviewHTML;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
